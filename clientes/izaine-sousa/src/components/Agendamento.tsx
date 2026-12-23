@@ -7,6 +7,7 @@ import {
   type Servico,
   type SlotInfo,
   type TipoAgendamento,
+  type Configuracoes,
 } from '../lib/types'
 
 function datasProximas(): Date[] {
@@ -37,7 +38,11 @@ function toLocalISO(d: Date, hora: string): string {
 
 type Etapa = 'servico' | 'horario' | 'dados' | 'confirmado'
 
-export default function Agendamento() {
+interface Props {
+  config: Configuracoes
+}
+
+export default function Agendamento({ config }: Props) {
   const { servicos, carregando, erro } = useServicos()
   const [etapa, setEtapa] = useState<Etapa>('servico')
   const [servico, setServico] = useState<Servico | null>(null)
@@ -123,10 +128,10 @@ export default function Agendamento() {
       <div className="container">
         <div className="section-header">
           <span className="section-eyebrow">Agendamento online</span>
-          <h2 className="section-title">Reserve o seu horário</h2>
+          <h2 className="section-title">{config.agendamento_titulo || 'Reserve o seu horário'}</h2>
           <p className="section-desc">
-            Escolha o serviço, o dia e o horário. A reserva fica pendente até a
-            confirmação da profissional.
+            {config.agendamento_descricao ||
+              'Escolha o serviço, o dia e o horário. A reserva fica pendente até a confirmação da profissional.'}
           </p>
         </div>
 
