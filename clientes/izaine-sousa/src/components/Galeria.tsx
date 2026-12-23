@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import type { Configuracoes } from '../lib/types'
 
 interface Foto {
   id: string
@@ -7,21 +8,28 @@ interface Foto {
   legenda: string | null
 }
 
-export default function Galeria() {
+interface Props {
+  config: Configuracoes
+}
+
+export default function Galeria({ config }: Props) {
   const [fotos, setFotos] = useState<Foto[]>([])
   const [carregando, setCarregando] = useState(true)
   const [ampliada, setAmpliada] = useState<Foto | null>(null)
 
   useEffect(() => {
+    let ativo = true
     supabase
       .from('galeria')
       .select('id, url, legenda')
       .eq('ativo', true)
       .order('ordem')
       .then(({ data }) => {
+        if (!ativo) return
         if (data) setFotos(data as Foto[])
         setCarregando(false)
       })
+    return () => { ativo = false }
   }, [])
 
   useEffect(() => {
@@ -37,20 +45,18 @@ export default function Galeria() {
       <div className="container">
         <div className="section-header">
           <span className="section-eyebrow">Galeria</span>
-          <h2 className="section-title">Trabalhos e espaço</h2>
+          <h2 className="section-title">
+            {config.galeria_titulo || 'Trabalhos e espaço'}
+          </h2>
           <p className="section-desc">
-            Um pouco do nosso estúdio e dos resultados do nosso trabalho.
+            {config.galeria_descricao ||
+              'Um pouco do nosso estúdio e dos resultados do nosso trabalho.'}
           </p>
         </div>
-
         {carregando && <p className="carregando">Carregando galeria…</p>}
-
         {!carregando && fotos.length === 0 && (
-          <p className="galeria-vazia">
-            As fotos estarão disponíveis em breve.
-          </p>
+          <p className="galeria-vazia">As fotos estarão disponíveis em breve.</p>
         )}
-
         <div className="galeria-grid">
           {fotos.map((f) => (
             <button
@@ -64,7 +70,6 @@ export default function Galeria() {
           ))}
         </div>
       </div>
-
       {ampliada && (
         <div
           className="lightbox"
