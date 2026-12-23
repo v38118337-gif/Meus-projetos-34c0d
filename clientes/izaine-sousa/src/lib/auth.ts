@@ -1,9 +1,24 @@
-import { useState } from 'react'
 import { supabase } from './supabase'
 import { erroAmigavel } from './seguranca'
 
-// O acesso ao painel é validado no banco: as políticas RLS das tabelas de
-// gestão só permitem operações para quem está cadastrado em admin_users.
+// A autorização é confirmada no banco e continua protegida pelas políticas RLS.
+export async function validarSessaoAdmin(): Promise<boolean> {
+  try {
+    const { data: sessao, error: erroSessao } = await supabase.auth.getSession()
+    if (erroSessao || !sessao.session?.user) return false
+
+    const { data, error } = await supabase
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', sessao.session.user.id)
+      .maybeSingle()
+
+    return !error && Boolean(data)
+  } catch {
+    return false
+  }
+}
+
 export async function signIn(email: string, senha: string): Promise<string | null> {
   try {
     const { error } = await supabase.auth.signInWithPassword({
@@ -12,12 +27,7 @@ export async function signIn(email: string, senha: string): Promise<string | nul
     })
     if (error) return 'E-mail ou senha incorretos.'
 
-    // Confirma que a conta tem papel de admin (checagem real vem do banco).
-    const { data, error: erroAdmin } = await supabase
-      .from('admin_users')
-      .select('user_id')
-      .maybeSingle()
-    if (erroAdmin || !data) {
+    if (!(await validarSessaoAdmin())) {
       await supabase.auth.signOut()
       return 'Esta conta não tem acesso de administração.'
     }
@@ -27,10 +37,10 @@ export async function signIn(email: string, senha: string): Promise<string | nul
   }
 }
 
-export async function signOut() {
+export async function signOut(): Promise<void> {
   try {
     await supabase.auth.signOut()
   } catch {
-    // sessão já encerrada
+    // A sessão pode já ter sido encerrada.
   }
 }
