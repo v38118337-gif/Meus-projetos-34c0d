@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useServicos } from '../lib/hooks'
-import { formatarPreco, type Categoria } from '../lib/types'
+import { formatarPreco, type Categoria, type Configuracoes } from '../lib/types'
 
 const CATEGORIAS: { valor: Categoria | 'todas'; rotulo: string }[] = [
   { valor: 'todas', rotulo: 'Todos' },
@@ -9,10 +9,13 @@ const CATEGORIAS: { valor: Categoria | 'todas'; rotulo: string }[] = [
   { valor: 'outros', rotulo: 'Outros' },
 ]
 
-export default function Servicos() {
+interface Props {
+  config: Configuracoes
+}
+
+export default function Servicos({ config }: Props) {
   const { servicos, carregando, erro } = useServicos()
   const [filtro, setFiltro] = useState<Categoria | 'todas'>('todas')
-
   const visiveis =
     filtro === 'todas' ? servicos : servicos.filter((s) => s.categoria === filtro)
 
@@ -21,12 +24,14 @@ export default function Servicos() {
       <div className="container">
         <div className="section-header">
           <span className="section-eyebrow">Serviços e valores</span>
-          <h2 className="section-title">Escolha o seu tratamento</h2>
+          <h2 className="section-title">
+            {config.servicos_titulo || 'Escolha o seu tratamento'}
+          </h2>
           <p className="section-desc">
-            Conheça os procedimentos e escolha o que mais combina com você.
+            {config.servicos_descricao ||
+              'Conheça os procedimentos e escolha o que mais combina com você.'}
           </p>
         </div>
-
         <div className="filtros" role="tablist">
           {CATEGORIAS.map((c) => (
             <button
@@ -40,10 +45,8 @@ export default function Servicos() {
             </button>
           ))}
         </div>
-
         {carregando && <p className="carregando">Carregando serviços…</p>}
         {erro && <p className="alerta alerta-erro">{erro}</p>}
-
         <div className="servicos-grid">
           {visiveis.map((s) => (
             <article key={s.id} className="servico-card">
@@ -74,7 +77,6 @@ export default function Servicos() {
             </article>
           ))}
         </div>
-
         <p className="servicos-nota">
           A manutenção só é recomendada até 20 dias após a aplicação e pode ser
           feita no máximo duas vezes — depois disso, é necessário novo
