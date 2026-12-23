@@ -275,6 +275,17 @@
   margin-bottom: 16px;
 }
 
+.conteudo-ajuda {
+  color: var(--text-light);
+  font-size: 0.88rem;
+  margin: -6px 0 18px;
+}
+
+.conteudo-bloco .form-field textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
 .conteudo-secao {
   margin-top: 26px;
 }
