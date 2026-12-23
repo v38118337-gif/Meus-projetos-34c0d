@@ -1,5 +1,8 @@
+import type { Configuracoes } from '../lib/types'
+
 interface Props {
   regras?: string[]
+  config: Configuracoes
 }
 
 const REGRAS_PADRAO = [
@@ -17,21 +20,23 @@ const PAGAMENTOS_PADRAO = [
   'Cartão de débito (há taxa da maquininha)',
 ]
 
-export default function Regras({ regras }: Props) {
+export default function Regras({ regras, config }: Props) {
   const lista = regras && regras.length > 0 ? regras : REGRAS_PADRAO
+  const pagamentos = config.pagamentos?.length ? config.pagamentos : PAGAMENTOS_PADRAO
 
   return (
     <section className="section" id="regras">
       <div className="container">
         <div className="section-header">
           <span className="section-eyebrow">Para uma boa experiência</span>
-          <h2 className="section-title">Regras de atendimento</h2>
+          <h2 className="section-title">
+            {config.regras_titulo || 'Regras de atendimento'}
+          </h2>
           <p className="section-desc">
-            Combinados simples que garantem um momento tranquilo para você e
-            para as demais clientes.
+            {config.regras_descricao ||
+              'Combinados simples que garantem um momento tranquilo para você e para as demais clientes.'}
           </p>
         </div>
-
         <div className="regras-grid">
           <ul className="regras-lista">
             {lista.map((r, i) => (
@@ -41,13 +46,10 @@ export default function Regras({ regras }: Props) {
               </li>
             ))}
           </ul>
-
           <aside className="regras-pagamentos">
             <h3>Formas de pagamento</h3>
             <ul>
-              {PAGAMENTOS_PADRAO.map((p, i) => (
-                <li key={i}>{p}</li>
-              ))}
+              {pagamentos.map((p, i) => <li key={i}>{p}</li>)}
             </ul>
             <p className="regras-pagamentos-nota">
               A taxa da maquininha no crédito e no débito é informada no local,
