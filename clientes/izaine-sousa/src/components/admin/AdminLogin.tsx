@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { signIn } from '../../lib/auth'
+
 interface Props {
   onFechar: () => void
   onEntrou: () => void
@@ -11,6 +14,7 @@ export default function AdminLogin({ onFechar, onEntrou }: Props) {
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault()
+    if (enviando) return
     setEnviando(true)
     setErro(null)
     const msg = await signIn(email.trim(), senha)
