@@ -1,0 +1,40 @@
+name: Izaine Sousa — validação de build
+
+on:
+  push:
+    branches:
+      - organizacao/multi-clientes
+    paths:
+      - 'clientes/izaine-sousa/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+  pull_request:
+    branches:
+      - organizacao/multi-clientes
+    paths:
+      - 'clientes/izaine-sousa/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Validar TypeScript e gerar build
+        run: npm run build
