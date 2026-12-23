@@ -31,6 +31,21 @@ export interface HorarioFuncionamento {
 export interface Configuracoes {
   nome_estudio?: string
   slogan?: string
+  hero_descricao?: string
+  sobre_titulo?: string
+  sobre_texto?: string
+  sobre_texto_2?: string
+  sobre_destaque?: string
+  servicos_titulo?: string
+  servicos_descricao?: string
+  galeria_titulo?: string
+  galeria_descricao?: string
+  depoimentos_titulo?: string
+  regras_titulo?: string
+  regras_descricao?: string
+  contato_titulo?: string
+  agendamento_titulo?: string
+  agendamento_descricao?: string
   endereco?: { rua: string; bairro: string; cidade: string; cep: string }
   instagram?: string
   whatsapp?: { numero: string; pendente_confirmacao: boolean }
