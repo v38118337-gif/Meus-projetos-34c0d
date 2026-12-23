@@ -1,18 +1,17 @@
 interface Props {
   slogan?: string
+  descricao?: string
 }
 
-export default function Hero({ slogan }: Props) {
+export default function Hero({ slogan, descricao }: Props) {
   return (
     <section className="hero" id="inicio">
       <div className="hero-conteudo">
         <span className="hero-eyebrow">Lash Designer · Designer de Sobrancelhas</span>
-        <h1>
-          {slogan ?? 'Realce a sua Beleza Natural'}
-        </h1>
+        <h1>{slogan || 'Realce a sua Beleza Natural'}</h1>
         <p>
-          Extensão de cílios e design de sobrancelhas com técnica, cuidado e
-          atendimento personalizado em Mauá.
+          {descricao ||
+            'Extensão de cílios e design de sobrancelhas com técnica, cuidado e atendimento personalizado em Mauá.'}
         </p>
         <div className="hero-acoes">
           <a href="#agendar" className="btn btn-primary">
