@@ -12,6 +12,7 @@
 - O formulário `AdminLogin` agora importa corretamente `useState` e `signIn`.
 - O editor de conteúdo permite alterar o slogan e os textos principais das seções inicial, Sobre, Serviços, Galeria, Depoimentos, Regras, Contato e Agendamento.
 - O editor também permite alterar WhatsApp, Instagram, endereço, regras e formas de pagamento.
+- A auditoria da migration inicial identificou risco de recursão RLS: a política de leitura de `admin_users` chama `eh_admin()`, que consulta a própria tabela sem `SECURITY DEFINER`. Foi adicionada uma migration corretiva idempotente em `supabase/migrations/20261223000100_corrige_politica_leitura_admin.sql`; ela **não foi aplicada** ao Supabase nesta rodada.
 - Os componentes públicos consomem os textos configuráveis e mantêm textos padrão quando os campos estão vazios.
 - A gravação do conteúdo verifica os resultados de todas as operações antes de mostrar confirmação de sucesso. Como são várias requisições independentes ao Supabase, uma falha pode deixar parte das chaves gravadas; nesse caso o painel informa erro para permitir nova tentativa.
 - Foi adicionado um workflow GitHub Actions para executar `npm ci` e `npm run build` em alterações do projeto nesta branch.
