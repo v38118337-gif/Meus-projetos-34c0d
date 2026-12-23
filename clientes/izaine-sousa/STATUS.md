@@ -1,38 +1,49 @@
 # Estado atual — Izaine Sousa
 
 ## Contexto confirmado
-- Projeto de cliente dentro de `clientes/izaine-sousa/`.
+- Projeto isolado em `clientes/izaine-sousa/`.
 - Site publicado anteriormente em https://izainesousa.netlify.app/.
 - Usuário informou que o projeto utiliza Supabase Auth e dados no Supabase.
-- Trabalho recente envolve edição de textos e organização de imagens/arquivos da build `dist`.
-- Algumas URLs diferentes podem apontar para a mesma foto, usada em contextos distintos (galeria e serviços).
+- O painel administrativo usa a tabela `admin_users` e políticas RLS para autorizar operações.
+- O conteúdo geral do site é armazenado na tabela `configuracoes` como pares chave/valor.
 
-## Auditoria técnica desta rodada
-- O monorepo usa React 18, TypeScript 5.6 e Vite 5; o comando de build é `tsc && vite build`.
-- `netlify.toml` define base `clientes/izaine-sousa`, comando `npm run build` e publicação de `dist`.
-- `src/lib/supabase.ts` inicializa o cliente com variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`; não há valores secretos registrados neste status.
-- `src/lib/auth.ts` exporta `signIn` e `signOut`, mas não exporta `isAdmin`.
-- `src/App.tsx` importa e chama `isAdmin`. Isso é uma incompatibilidade TypeScript confirmada pela leitura dos arquivos.
-- `src/components/admin/AdminLogin.tsx` usa `useState` e `signIn`, mas o arquivo consultado não contém os imports correspondentes.
-- Em `src/components/admin/AbaConteudo.tsx`, `salvarTudo` verifica o resultado da gravação de WhatsApp, mas não interrompe o fluxo se as gravações seguintes (Instagram, endereço ou regras) falharem. Isso pode exibir sucesso parcial; requer correção e teste.
-- O painel usa tabela `admin_users` para confirmar o papel administrativo após login. A proteção efetiva dos dados deve continuar nas políticas RLS do banco, não apenas no estado da interface.
+## Implementação desta rodada
+- O fluxo de autenticação agora valida a sessão atual com Supabase Auth e confirma o usuário na tabela `admin_users`; não depende da antiga função síncrona `isAdmin()`.
+- O formulário `AdminLogin` agora importa corretamente `useState` e `signIn`.
+- O editor de conteúdo permite alterar o slogan e os textos principais das seções inicial, Sobre, Serviços, Galeria, Depoimentos, Regras, Contato e Agendamento.
+- O editor também permite alterar WhatsApp, Instagram, endereço, regras e formas de pagamento.
+- Os componentes públicos consomem os textos configuráveis e mantêm textos padrão quando os campos estão vazios.
+- A gravação do conteúdo verifica os resultados de todas as operações antes de mostrar confirmação de sucesso. Como são várias requisições independentes ao Supabase, uma falha pode deixar parte das chaves gravadas; nesse caso o painel informa erro para permitir nova tentativa.
+- Foi adicionado um workflow GitHub Actions para executar `npm ci` e `npm run build` em alterações do projeto nesta branch.
 
-## Estado desta rodada
-- Documentos, configuração de build e arquivos centrais de autenticação/admin foram inspecionados.
-- Build/testes: não executados; o conector GitHub permite leitura/edição remota, mas não executa o comando local de build.
-- Deploy: não alterado.
-- Dados Supabase: não alterados.
-- Nenhuma publicação realizada.
+## Arquivos alterados
+- `src/App.tsx`
+- `src/lib/auth.ts`
+- `src/lib/types.ts`
+- `src/components/admin/AdminLogin.tsx`
+- `src/components/admin/AbaConteudo.tsx`
+- `src/components/Hero.tsx`
+- `src/components/Sobre.tsx`
+- `src/components/Servicos.tsx`
+- `src/components/Galeria.tsx`
+- `src/components/Regras.tsx`
+- `src/components/Depoimentos.tsx`
+- `src/components/Localizacao.tsx`
+- `src/components/Agendamento.tsx`
+- `src/styles/admin.css`
+- `.github/workflows/izaine-build.yml`
 
-## Próximas tarefas prioritárias
-1. Corrigir o fluxo de restauração/validação da sessão administrativa sem enfraquecer a verificação em `admin_users` e RLS.
-2. Corrigir os imports ausentes e garantir que a sessão seja revalidada ao recarregar a página.
-3. Tornar `salvarTudo` interrompível em qualquer falha e apresentar confirmação somente quando todas as gravações forem concluídas.
-4. Adicionar testes automatizados apropriados ou, se a infraestrutura de testes não existir, introduzi-la com dependências gratuitas e mínimas.
-5. Executar `npm run build` e a suíte de testes em ambiente de desenvolvimento antes de considerar a correção concluída.
-6. Validar a build `dist` e o processo de publicação sem alterar produção prematuramente.
+## Validação e publicação
+- Todas as alterações foram feitas em `organizacao/multi-clientes`.
+- `main` não foi alterada.
+- Supabase: nenhuma tabela, política RLS, usuário, bucket ou dado de produção foi modificado nesta rodada.
+- Netlify: nenhum deploy foi iniciado.
+- O workflow de build foi criado e sua execução está pendente de conclusão; ainda não declarar a compilação aprovada até conferir o resultado.
+- Teste visual no navegador ainda não realizado.
 
-## Pendências
-- Confirmar configuração atual do Netlify e variáveis de ambiente sem revelar valores.
-- Verificar estado atual do deploy e do Supabase com permissões de leitura apropriadas.
-- Validar o mapeamento de imagens e os recursos do editor administrativo.
+## Próximas etapas
+1. Conferir o resultado do workflow de build e corrigir eventuais erros TypeScript.
+2. Testar o login administrativo e a restauração de sessão.
+3. Testar edição, gravação e recarga dos textos no painel.
+4. Validar a experiência em celular e desktop.
+5. Preparar a pasta `dist` somente após build aprovado, sem publicar automaticamente.
