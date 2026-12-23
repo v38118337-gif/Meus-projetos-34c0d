@@ -38,7 +38,9 @@
 - `main` não foi alterada.
 - Supabase: nenhuma tabela, política RLS, usuário, bucket ou dado de produção foi modificado nesta rodada.
 - Netlify: nenhum deploy foi iniciado.
-- O workflow de build foi criado e sua execução está pendente de conclusão; ainda não declarar a compilação aprovada até conferir o resultado.
+- Build validado com sucesso pelo GitHub Actions no commit `65779609a1d168eb484bd3dba63e3a79e2638622` (Node.js 22, `npm ci` e `npm run build`).
+- A primeira execução revelou erros de compilação preexistentes nos hooks e um import não utilizado no painel; ambos foram corrigidos e a execução seguinte passou.
+- `npm ci` reportou 2 vulnerabilidades na árvore de dependências (1 moderada e 1 crítica). Não executei `npm audit fix` nem atualizações automáticas para evitar alterações incompatíveis sem análise específica.
 - Teste visual no navegador ainda não realizado.
 
 ## Próximas etapas
