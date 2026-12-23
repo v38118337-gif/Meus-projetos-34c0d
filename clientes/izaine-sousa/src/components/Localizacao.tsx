@@ -12,13 +12,11 @@ export default function Localizacao({ config }: Props) {
   const enderecoTexto = endereco
     ? `${endereco.rua}, ${endereco.bairro}, ${endereco.cidade} - CEP ${endereco.cep}`
     : 'Endereço em atualização.'
-
   const mapaUrl = endereco
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
         `${endereco.rua}, ${endereco.bairro}, ${endereco.cidade}`
       )}`
     : undefined
-
   const whatsapp = config.whatsapp?.numero
 
   return (
@@ -26,25 +24,20 @@ export default function Localizacao({ config }: Props) {
       <div className="container">
         <div className="section-header">
           <span className="section-eyebrow">Localização e contato</span>
-          <h2 className="section-title">Onde nos encontrar</h2>
+          <h2 className="section-title">
+            {config.contato_titulo || 'Onde nos encontrar'}
+          </h2>
         </div>
-
         <div className="contato-grid">
           <div className="contato-card">
             <h3>Endereço</h3>
             <p>{enderecoTexto}</p>
             {mapaUrl && (
-              <a
-                href={mapaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contato-link"
-              >
+              <a href={mapaUrl} target="_blank" rel="noopener noreferrer" className="contato-link">
                 Abrir no Google Maps
               </a>
             )}
           </div>
-
           <div className="contato-card">
             <h3>Horários</h3>
             <ul className="horarios-lista">
@@ -62,22 +55,13 @@ export default function Localizacao({ config }: Props) {
                 )
               })}
             </ul>
-            <p className="horarios-nota">
-              Horários sujeitos a confirmação pela profissional.
-            </p>
+            <p className="horarios-nota">Horários sujeitos a confirmação pela profissional.</p>
           </div>
-
           <div className="contato-card">
             <h3>Contato</h3>
             {whatsapp && (
-              <a
-                href={`https://wa.me/55${whatsapp}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="contato-link"
-              >
-                WhatsApp: ({whatsapp.slice(0, 2)}) {whatsapp.slice(2, 7)}-
-                {whatsapp.slice(7)}
+              <a href={`https://wa.me/55${whatsapp}`} target="_blank" rel="noopener noreferrer" className="contato-link">
+                WhatsApp: ({whatsapp.slice(0, 2)}) {whatsapp.slice(2, 7)}-{whatsapp.slice(7)}
               </a>
             )}
             {config.instagram && (
@@ -91,8 +75,7 @@ export default function Localizacao({ config }: Props) {
               </a>
             )}
             <p className="horarios-nota">
-              O WhatsApp é um canal de dúvidas. Para reservar, use o
-              agendamento online.
+              O WhatsApp é um canal de dúvidas. Para reservar, use o agendamento online.
             </p>
           </div>
         </div>
