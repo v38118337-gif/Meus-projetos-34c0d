@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { isAdmin, signOut } from './lib/auth'
+import { useEffect, useState } from 'react'
+import { signOut, validarSessaoAdmin } from './lib/auth'
 import { useConfiguracoes } from './lib/hooks'
 import Header from './components/Header'
 import Hero from './components/Hero'
@@ -16,16 +16,27 @@ import Painel from './components/admin/Painel'
 
 export default function App() {
   const [telaAdmin, setTelaAdmin] = useState(false)
-  const [sessaoAdmin, setSessaoAdmin] = useState(isAdmin())
+  const [sessaoAdmin, setSessaoAdmin] = useState(false)
   const { config } = useConfiguracoes()
+
+  useEffect(() => {
+    let ativo = true
+    validarSessaoAdmin().then((valida) => {
+      if (ativo) setSessaoAdmin(valida)
+    })
+    return () => {
+      ativo = false
+    }
+  }, [])
 
   if (telaAdmin && sessaoAdmin) {
     return (
       <Painel
         onSair={() => {
-          signOut()
-          setSessaoAdmin(false)
-          setTelaAdmin(false)
+          void signOut().finally(() => {
+            setSessaoAdmin(false)
+            setTelaAdmin(false)
+          })
         }}
       />
     )
