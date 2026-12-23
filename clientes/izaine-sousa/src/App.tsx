@@ -49,14 +49,14 @@ export default function App() {
         whatsapp={config.whatsapp?.numero}
       />
       <main>
-        <Hero slogan={config.slogan} />
-        <Sobre />
-        <Servicos />
-        <Galeria />
-        <Regras regras={config.regras_atendimento} />
-        <Depoimentos />
+        <Hero slogan={config.slogan} descricao={config.hero_descricao} />
+        <Sobre config={config} />
+        <Servicos config={config} />
+        <Galeria config={config} />
+        <Regras regras={config.regras_atendimento} config={config} />
+        <Depoimentos config={config} />
         <Localizacao config={config} />
-        <Agendamento />
+        <Agendamento config={config} />
       </main>
       <Footer config={config} />
       {telaAdmin && !sessaoAdmin && (
