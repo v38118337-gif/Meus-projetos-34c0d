@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { DIAS_SEMANA, type Configuracoes, type HorarioFuncionamento } from '../../lib/types'
 
@@ -54,6 +54,26 @@ export default function AbaConteudo({ config, horarios, onRecarregar }: Props) {
   })
   const [novoDepoimento, setNovoDepoimento] = useState({ autor: '', texto: '', nota: 5 })
   const [novaFotoUrl, setNovaFotoUrl] = useState('')
+
+  useEffect(() => {
+    setWhats(config.whatsapp?.numero ?? '')
+    setInstagram(config.instagram ?? '')
+    setEndereco(
+      config.endereco
+        ? `${config.endereco.rua}|${config.endereco.bairro}|${config.endereco.cidade}|${config.endereco.cep}`
+        : '|||'
+    )
+    setRegrasTexto((config.regras_atendimento ?? []).join('\n'))
+    setPagamentosTexto(
+      (config.pagamentos ?? ['PIX', 'Cartão de crédito (há taxa da maquininha)', 'Cartão de débito (há taxa da maquininha)']).join('\n')
+    )
+    const atualizados: Record<string, string> = {}
+    for (const campo of CAMPOS_TEXTO) {
+      const valor = config[campo.chave]
+      atualizados[campo.chave] = typeof valor === 'string' ? valor : ''
+    }
+    setTextos(atualizados)
+  }, [config])
 
   async function salvarTudo() {
     if (salvando) return
